@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mapa completo Santiago - Guía AECID Chile</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        #map {
+            height: 700px;
+            width: 100%;
+            border: 2px solid #2c7fb8;
+            border-radius: 10px;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+        }
+        h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            color: #1a4d80;
+        }
+        .info {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        .footer {
+            margin-top: 15px;
+            font-size: 0.8em;
+            color: #777;
+            text-align: center;
+        }
+        .leyenda-texto {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            border: 1px solid #ccc;
+        }
+    </style>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<h1>🗺️ Mapa completo de Santiago para personal AECID</h1>
+<div class="info">📍 Oficinas · Alojamiento · Salud · Compras · Transporte · Cultura · Naturaleza · Emergencias</div>
+<div id="map"></div>
+<div class="footer">
+    Mapa interactivo con todos los puntos de interés. Captura de pantalla para incluir en la Guía de Bienvenida AECID - Chile.
+</div>
+
+<script>
+    var map = L.map('map').setView([-33.4489, -70.6693], 12.5);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 18
+    }).addTo(map);
+
+    // ==================== 1. PUNTOS AECID (oficinas, embajada, consulado) ====================
+    var aecidIcon = L.divIcon({ html: '🏛️', iconSize: [25, 25], className: 'custom-icon' });
+    L.marker([-33.4307, -70.6118], { icon: L.divIcon({ html: '🏛️', iconSize: [25, 25], className: '' }) }).addTo(map)
+        .bindPopup('<b>🏛️ CCE Santiago (AECID)</b><br>Av. Providencia 927, Providencia<br>Oficina de Cooperación / Centro Cultural');
+    L.marker([-33.4302, -70.6207], { icon: L.divIcon({ html: '🇪🇸', iconSize: [25, 25] }) }).addTo(map)
+        .bindPopup('<b>🇪🇸 Embajada de España</b><br>Av. Andrés Bello 1895, Providencia');
+    L.marker([-33.4225, -70.6071], { icon: L.divIcon({ html: '📄', iconSize: [25, 25] }) }).addTo(map)
+        .bindPopup('<b>📄 Consulado General de España</b><br>Av. Nueva Providencia 2353, piso 9, Providencia');
+
+    // ==================== 2. ZONAS DE ALOJAMIENTO ====================
+    function addZone(coords, name, description, color) {
+        var polygon = L.polygon(coords, { color: color, weight: 2, fillColor: color, fillOpacity: 0.15 }).addTo(map);
+        polygon.bindPopup(`<b>🏘️ ${name}</b><br>${description}`);
+    }
+    addZone([[-33.4400, -70.6200], [-33.4300, -70.6050], [-33.4180, -70.6150], [-33.4200, -70.6350], [-33.4350, -70.6400], [-33.4400, -70.6200]],
+        "Providencia", "Céntrica, segura, cerca del CCE. Vida cultural y comercial.", "#2c7fb8");
+    addZone([[-33.4050, -70.5550], [-33.3900, -70.5600], [-33.3950, -70.5900], [-33.4100, -70.5800], [-33.4200, -70.5700], [-33.4150, -70.5500], [-33.4050, -70.5550]],
+        "Las Condes", "Zona residencial de alta calidad, segura, buenos colegios.", "#2c7fb8");
+    addZone([[-33.3850, -70.5400], [-33.3750, -70.5500], [-33.3800, -70.5700], [-33.3950, -70.5650], [-33.4000, -70.5550], [-33.3900, -70.5400], [-33.3850, -70.5400]],
+        "Vitacura", "Exclusiva, tranquila, cerca de clínicas y colegios internacionales.", "#2c7fb8");
+    addZone([[-33.4600, -70.6000], [-33.4500, -70.5900], [-33.4400, -70.6050], [-33.4450, -70.6200], [-33.4600, -70.6150], [-33.4650, -70.6050], [-33.4600, -70.6000]],
+        "Ñuñoa", "Más económico, buena calidad de vida, ambiente de barrio.", "#2c7fb8");
+
+    // ==================== 3. HOSPITALES ====================
+    L.marker([-33.3831, -70.5542]).addTo(map).bindPopup('<b>🏥 Clínica Alemana</b><br>Vitacura<br>Referencia nacional');
+    L.marker([-33.4121, -70.5906]).addTo(map).bindPopup('<b>🏥 Clínica Las Condes</b><br>Las Condes');
+    L.marker([-33.4378, -70.6259]).addTo(map).bindPopup('<b>🏥 Clínica Santa María</b><br>Providencia');
+
+    // ==================== 4. AEROPUERTO ====================
+    L.marker([-33.3936, -70.7856]).addTo(map).bindPopup('<b>✈️ Aeropuerto SCL</b><br>Pudahuel<br>A 30-40 min del centro');
+
+    // ==================== 5. SUPERMERCADOS ====================
+    L.marker([-33.4205, -70.6070]).addTo(map).bindPopup('<b>🛒 Jumbo</b><br>Av. Providencia - Supermercado de alta gama');
+    L.marker([-33.3952, -70.5790]).addTo(map).bindPopup('<b>🛒 Tottus</b><br>Las Condes');
+    L.marker([-33.4085, -70.5650]).addTo(map).bindPopup('<b>🛒 Líder</b><br>Av. Vitacura');
+    L.marker([-33.4450, -70.6340]).addTo(map).bindPopup('<b>🛒 Jumbo</b><br>Ñuñoa');
+
+    // ==================== 6. MERCADOS TRADICIONALES ====================
+    L.marker([-33.4345, -70.6540]).addTo(map).bindPopup('<b>🥬 Vega Central</b><br>Frutas, verduras, carnes, pescados a buen precio');
+    L.marker([-33.4365, -70.6570]).addTo(map).bindPopup('<b>🐟 Mercado Central</b><br>Pescados, mariscos, gastronomía típica');
+
+    // ==================== 7. ESTACIONES DE METRO CLAVE ====================
+    var estaciones = [
+        [-33.4307, -70.6118, "🚇 Los Leones (L1)", "Corresponde a la estación más cercana al CCE"],
+        [-33.4389, -70.6343, "🚇 Manuel Montt (L1)", "Centro de Providencia"],
+        [-33.4165, -70.5899, "🚇 Escuela Militar (L1)", "Acceso a Las Condes/Vitacura"],
+        [-33.4567, -70.6042, "🚇 Ñuñoa (L6)", "Principal estación en Ñuñoa"],
+        [-33.4402, -70.6608, "🚇 Puente Cal y Canto (L2/L3)", "Cercano a mercados tradicionales"]
+    ];
+    estaciones.forEach(e => L.marker([e[0], e[1]]).addTo(map).bindPopup(`<b>${e[2]}</b><br>${e[3]}`));
+
+    // ==================== 8. PARQUES Y ESPACIOS VERDES ====================
+    L.marker([-33.4253, -70.6325]).addTo(map).bindPopup('<b>🌳 Parque Forestal</b><br>Paseo peatonal, Museo Bellas Artes');
+    L.marker([-33.4247, -70.6339]).addTo(map).bindPopup('<b>🌳 Museo Nacional de Bellas Artes</b><br>Referente cultural');
+    L.marker([-33.4250, -70.6180]).addTo(map).bindPopup('<b>🌳 Parque de las Esculturas</b><br>Providencia');
+    L.marker([-33.3752, -70.5690]).addTo(map).bindPopup('<b>🌳 Parque Bicentenario</b><br>Vitacura, vistas al río Mapocho');
+    L.marker([-33.4250, -70.5620]).addTo(map).bindPopup('<b>🌳 Parque Araucano</b><br>Las Condes, actividades deportivas');
+    L.marker([-33.4417, -70.6358]).addTo(map).bindPopup('<b>🌳 Parque Bustamante</b><br>Providencia, zona de encuentro');
+    L.marker([-33.4239, -70.6391]).addTo(map).bindPopup('<b>🌳 Cerro Santa Lucía</b><br>Mirador histórico en el centro');
+
+    // ==================== 9. PUNTOS DE INTERÉS CULTURAL ====================
+    L.marker([-33.4370, -70.6434]).addTo(map).bindPopup('<b>🎭 Teatro Municipal de Santiago</b><br>Ópera, ballet, conciertos');
+    L.marker([-33.4249, -70.6334]).addTo(map).bindPopup('<b>🎨 Museo Bellas Artes</b><br>Principal museo de arte del país');
+    L.marker([-33.4412, -70.6340]).addTo(map).bindPopup('<b>🎭 Centro Cultural Gabriela Mistral (GAM)</b><br>Teatro, exposiciones, talleres');
+    L.marker([-33.4495, -70.6200]).addTo(map).bindPopup('<b>🏛️ Barrio Italia</b><br>Zona de diseño, restaurantes, cafés');
+    L.marker([-33.4380, -70.6415]).addTo(map).bindPopup('<b>🏛️ Barrio Lastarria</b><br>Vida cultural, teatros, librerías');
+    L.marker([-33.4412, -70.6460]).addTo(map).bindPopup('<b>📚 Biblioteca Nacional</b><br>Arquitectura histórica, exposiciones');
+    L.marker([-33.4315, -70.6090]).addTo(map).bindPopup('<b>🎬 Cine CCE Santiago</b><br>Cine arte, documentales, festivales');
+
+    // ==================== 10. FARMACIAS ====================
+    L.marker([-33.4300, -70.6125]).addTo(map).bindPopup('<b>💊 Farmacia Cruz Verde</b><br>Providencia');
+    L.marker([-33.4155, -70.5890]).addTo(map).bindPopup('<b>💊 Farmacia Salcobrand</b><br>Las Condes');
+    L.marker([-33.4455, -70.6050]).addTo(map).bindPopup('<b>💊 Farmacia Ahumada</b><br>Ñuñoa');
+
+    // ==================== 11. BANCOS Y CAJEROS ====================
+    L.marker([-33.4295, -70.6110]).addTo(map).bindPopup('<b>🏦 Banco Santander</b><br>Av. Providencia - Cajeros 24h');
+    L.marker([-33.4190, -70.6000]).addTo(map).bindPopup('<b>🏦 Banco de Chile</b><br>El Golf, Las Condes');
+    L.marker([-33.4240, -70.6230]).addTo(map).bindPopup('<b>🏦 Banco Estado</b><br>Providencia');
+
+    // ==================== 12. EMERGENCIAS ====================
+    L.marker([-33.4185, -70.5980]).addTo(map).bindPopup('<b>🚔 Comisaría Las Condes</b><br>Carabineros (133)');
+    L.marker([-33.4370, -70.6450]).addTo(map).bindPopup('<b>🚒 Bomberos Providencia</b><br>Emergencia 132');
+
+    // ==================== LEYENDA PERSONALIZADA ====================
+    var legend = L.control({ position: 'bottomright' });
+    legend.onAdd = function() {
+        var div = L.DomUtil.create('div', 'leyenda-texto');
+        div.innerHTML = '<b>📌 Leyenda</b><br>' +
+            '🏛️ AECID / Embajada<br>' +
+            '🏥 Hospitales<br>' +
+            '🛒 Supermercados<br>' +
+            '🥬 Mercados tradicionales<br>' +
+            '🚇 Metro<br>' +
+            '🌳 Parques<br>' +
+            '🎭 Cultura<br>' +
+            '💊 Farmacias<br>' +
+            '🏦 Bancos<br>' +
+            '🚔 Emergencias<br>' +
+            '🟦 Zonas alojamiento';
+        return div;
+    };
+    legend.addTo(map);
+
+    // Ajustar vista para cubrir todo el área de interés
+    map.fitBounds([[-33.4700, -70.8000], [-33.3700, -70.5300]]);
+</script>
+</body>
+</html>
